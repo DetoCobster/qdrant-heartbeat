@@ -1,0 +1,29 @@
+name: Qdrant Heartbeat
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install Qdrant client
+        run: pip install qdrant-client
+
+      - name: Ping Qdrant
+        env:
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+        run: |
+          python -c "
+          import os
+          from qdrant_client import QdrantClient
+          client = QdrantClient(
+              url=os.environ['QDRANT_URL'],
+              api_key=os.environ['QDRANT_API_KEY']
+          )
+          print(client.get_collections())
+          "
